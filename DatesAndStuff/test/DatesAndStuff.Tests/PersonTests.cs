@@ -55,18 +55,21 @@ public class PersonTests
         Assert.IsTrue(task.IsFaulted);
     }
 
+    [TestCase(5)]
+    [TestCase(10)]
+    [TestCase(25.5)]
     [Test]
-    [CustomPersonCreationAutodataAttribute]
-    public void IncreaseSalary_ReasonableValue_ShouldModifySalary(Person sut, double salaryIncreasePercentage)
+    public void IncreaseSalary_ReasonableValue_ShouldModifySalary(double salaryIncreasePercentage)
     {
         // Arrange
+        var sut = PersonFactory.CreateTestPerson();
         double initialSalary = sut.Salary;
 
         // Act
         sut.IncreaseSalary(salaryIncreasePercentage);
 
         // Assert
-        sut.Salary.Should().BeApproximately(initialSalary * (100 + salaryIncreasePercentage) / 100, Math.Pow(10, -8), because: "numerical salary calculation might be rounded to conform legal stuff");
+        sut.Salary.Should().BeApproximately(initialSalary * (100 + salaryIncreasePercentage) / 100, Math.Pow(10, -8));
     }
 
     [Test]

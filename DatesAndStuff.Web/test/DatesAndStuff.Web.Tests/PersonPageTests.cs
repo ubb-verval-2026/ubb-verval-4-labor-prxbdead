@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text;
 using FluentAssertions;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
 
@@ -78,7 +78,7 @@ public class PersonPageTests
     [SetUp]
     public void SetupTest()
     {
-        driver = new ChromeDriver();
+        driver = new FirefoxDriver();
         verificationErrors = new StringBuilder();
     }
 
@@ -120,6 +120,29 @@ public class PersonPageTests
         var salaryAfterSubmission = double.Parse(salaryLabel.Text);
         salaryAfterSubmission.Should().BeApproximately(5250, 0.001);
     }
+
+    [Test]
+    public void Person_SalaryIncrease_ValueBelowMinusTen_ShouldShowErrorMessages()
+    {
+        driver.Navigate().GoToUrl(BaseURL);
+        driver.FindElement(By.XPath("//*[@data-test='PersonPageNavigation']")).Click();
+        
+        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        var input = wait.Until(ExpectedConditions.ElementExists(By.XPath("//*[@data-test='SalaryIncreasePercentageInput']")));
+        input.Clear();
+        input.SendKeys("-10");
+
+        var submitButton = wait.Until(ExpectedConditions.ElementExists(By.XPath("//*[@data-test='SalaryIncreaseSubmitButton']")));
+        submitButton.Click();
+
+        var validationSummary = wait.Until(ExpectedConditions.ElementIsVisible(By.ClassName("validation-errors")));
+        var fieldValidation = wait.Until(ExpectedConditions.ElementIsVisible(By.ClassName("validation-message")));
+
+        validationSummary.Text.Should().Contain("greater than -10");
+        fieldValidation.Text.Should().Contain("greater than -10");
+    }
+
     private bool IsElementPresent(By by)
     {
         try
