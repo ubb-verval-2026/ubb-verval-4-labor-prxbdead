@@ -131,7 +131,7 @@ public class PersonPageTests
 
         var input = wait.Until(ExpectedConditions.ElementExists(By.XPath("//*[@data-test='SalaryIncreasePercentageInput']")));
         input.Clear();
-        input.SendKeys("-15");
+        input.SendKeys("-10");
 
         var submitButton = wait.Until(ExpectedConditions.ElementExists(By.XPath("//*[@data-test='SalaryIncreaseSubmitButton']")));
         submitButton.Click();
@@ -139,8 +139,8 @@ public class PersonPageTests
         var validationSummary = wait.Until(ExpectedConditions.ElementIsVisible(By.ClassName("validation-errors")));
         var fieldValidation = wait.Until(ExpectedConditions.ElementIsVisible(By.ClassName("validation-message")));
 
-        validationSummary.Text.Should().Contain("between -10 and infinity");
-        fieldValidation.Text.Should().Contain("between -10 and infinity");
+        validationSummary.Text.Should().Contain("greater than -10");
+        fieldValidation.Text.Should().Contain("greater than -10");
     }
 
     private bool IsElementPresent(By by)
